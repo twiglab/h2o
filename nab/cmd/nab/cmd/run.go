@@ -92,6 +92,7 @@ func run() error {
 
 	lspCtx, cancelFn := context.WithCancel(ctx)
 	defer cancelFn()
+
 	lps.Run(lspCtx)
 
 	<-ctx.Done()

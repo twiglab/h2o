@@ -44,6 +44,11 @@ func parseOnoffTopicPart(t string) (box string, code string, op string, err erro
 	box, code, op = parts[2], parts[3], parts[4]
 	if box == "" || code == "" {
 		err = errors.New("box or code is nil")
+		return
+	}
+
+	if op != proto.OFF && op != proto.ON {
+		err = errors.New("box or code is nil")
 	}
 
 	return
