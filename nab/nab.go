@@ -27,23 +27,13 @@ func parseOnoffTopicPart(t string) (box string, code string, op string, err erro
 	// h2o/onoff/836/836_11/ON
 	//	1   2     3    4    5
 	var parts []string
-	if parts, err = proto.TopicPart(t); err != nil {
-		return
-	}
-
-	if len(parts) != 5 {
+	if parts, err = proto.TopicPart(t, proto.TOPIC_LEN_ONOFF); err != nil {
 		err = errors.New("topic error")
 		return
 	}
 
 	if parts[1] != proto.ONOFF {
 		err = errors.New("not h2o onoff")
-		return
-	}
-
-	box, code, op = parts[2], parts[3], parts[4]
-	if box == "" || code == "" {
-		err = errors.New("box or code is nil")
 		return
 	}
 
