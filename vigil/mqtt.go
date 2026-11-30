@@ -26,13 +26,22 @@ func Handle(s *Hub) mqtt.MessageHandler {
 	}
 
 	return func(cli mqtt.Client, msg mqtt.Message) {
-		var wm Meter
-		if err := wm.UnmarshalBinary(msg.Payload()); err != nil {
-			s.Logger.ErrorContext(ctx, "unmarshal error", slog.Any("err", err))
+		if msg.Retained() {
 			return
 		}
 
-		if !canRecord(wm.Type) {
+		parts, err := proto.TopicPart(msg.Topic(), proto.TOPIC_LEN_DATA)
+		if err != nil {
+			s.Logger.ErrorContext(ctx, "topic error", slog.Any("err", err))
+		}
+
+		if !canRecord(parts[4]) {
+			return
+		}
+
+		var wm Meter
+		if err := wm.UnmarshalBinary(msg.Payload()); err != nil {
+			s.Logger.ErrorContext(ctx, "unmarshal error", slog.Any("err", err))
 			return
 		}
 
