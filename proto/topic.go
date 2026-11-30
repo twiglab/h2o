@@ -27,11 +27,23 @@ const (
 	TYPE_TIME_TICK   = "TIME_TICK"
 )
 
-func TopicPart(topic string) ([]string, error) {
+const (
+	TOPIC_LEN_DATA  = 5
+	TOPIC_LEN_ONOFF = 5
+)
+
+func TopicPart(topic string, size int) ([]string, error) {
 	parts := strings.Split(topic, "/")
-	if len(parts) < 2 || parts[0] != H2O {
+	if len(parts) != size || parts[0] != H2O {
 		return nil, fmt.Errorf("invalid h2o topic: %q", topic)
 	}
+
+	for _, n := range parts {
+		if n == "" {
+			return parts, fmt.Errorf("topic part %s is empty", n)
+		}
+	}
+
 	return parts, nil
 }
 
