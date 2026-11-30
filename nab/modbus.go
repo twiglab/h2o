@@ -147,7 +147,10 @@ func (c *ModbusCli) reset() {
 	if c.isOpen {
 		// 恢复client设置
 		_ = c.cli.SetEncoding(c.endian, c.wordorder)
-		_ = c.cli.SetUnitId(1)
+		// 0是modbus广播地址，在Do方法中会设置正确的地址
+		// 这里设置成0的原因，就是防止配置文件中的地址设置错误
+		// 对于timetick设备，其内部用不到地址，所以设置为0也无影响
+		_ = c.cli.SetUnitId(0)
 	}
 }
 

@@ -16,6 +16,8 @@ func MustHas() {
 	}
 }
 
+// Register 注册设备
+// v1 版本不支持虚拟设备，只支持单例
 func Register(s string, a any) { libmap[s] = a }
 
 func From[T any](key string) (v T, err error) {
