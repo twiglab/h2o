@@ -37,6 +37,7 @@ func parseOnoffTopicPart(t string) (box string, code string, op string, err erro
 		return
 	}
 
+	box, code, op = parts[2], parts[3], parts[4]
 	if op != proto.OFF && op != proto.ON {
 		err = errors.New("unknow onoff op: " + op)
 	}
