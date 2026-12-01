@@ -38,5 +38,8 @@ const (
 )
 
 func bytesToStr(bs []byte) string {
+	if len(bs) == 0 {
+		return ""
+	}
 	return unsafe.String(&bs[0], len(bs))
 }

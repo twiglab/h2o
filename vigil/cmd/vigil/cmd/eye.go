@@ -89,6 +89,6 @@ func mcli2(h mqtt.MessageHandler) mqtt.Client {
 	})
 
 	client := mqtt.NewClient(opts)
-	log.Printf("mqtt - broker: %s, clientID: %s\n", broker, vigil.APP_ID)
+	log.Printf("mqtt - broker: %s, clientID: %s\n", broker, clientID)
 	return client
 }

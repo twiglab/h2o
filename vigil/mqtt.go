@@ -33,6 +33,7 @@ func Handle(s *Hub) mqtt.MessageHandler {
 		parts, err := proto.TopicPart(msg.Topic(), proto.TOPIC_LEN_DATA)
 		if err != nil {
 			s.Logger.ErrorContext(ctx, "topic error", slog.Any("err", err))
+			return
 		}
 
 		if !canRecord(parts[4]) {
@@ -55,6 +56,5 @@ func Handle(s *Hub) mqtt.MessageHandler {
 func RawHandle() mqtt.MessageHandler {
 	return func(cli mqtt.Client, msg mqtt.Message) {
 		fmt.Println(string(msg.Payload()))
-		//slog.Info("raw", slog.Any("raw", md))
 	}
 }
