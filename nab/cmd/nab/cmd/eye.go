@@ -42,21 +42,24 @@ func toolEye() error {
 	box, _ := boxData()
 	topic := proto.MakeTopic(proto.DATA, box, deviceCode, "+")
 	log.Println(topic)
+	clientID := nab.ClientID(box+"-tool", nab.RandText(10))
+	log.Println(clientID)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	mcli := mqttcli(
-		nab.ClientID(box, randText()),
+		clientID,
 		topic,
 		func(cli mqtt.Client, msg mqtt.Message) {
 			fmt.Println(string(msg.Payload()))
 		},
 	)
-	defer mcli.Disconnect(500)
 	token := mcli.Connect()
 	if err := mqtt.WaitTokenTimeout(token, 60*time.Second); err != nil {
 		return err
 	}
+
+	defer mcli.Disconnect(500)
 
 	<-ctx.Done()
 	log.Println("quit...")

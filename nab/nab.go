@@ -1,6 +1,7 @@
 package nab
 
 import (
+	"crypto/rand"
 	"encoding/json/v2"
 	"errors"
 	"strings"
@@ -57,4 +58,15 @@ func (o OnoffLite) Topic() string {
 
 func (d OnoffLite) MarshalBinary() ([]byte, error) {
 	return json.Marshal(d)
+}
+
+const base32alphabet = "abcdefghijklmnopqrstuvwxyz234567"
+
+func RandText(n int) string {
+	src := make([]byte, n)
+	rand.Read(src)
+	for i := range src {
+		src[i] = base32alphabet[src[i]%32]
+	}
+	return string(src)
 }

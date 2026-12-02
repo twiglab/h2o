@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"cmp"
-	"crypto/rand"
 	"fmt"
 	"log"
 	"log/slog"
@@ -170,10 +169,6 @@ func onoffLog() *slog.Logger {
 	logL := clog.NewLog("onoff.log", slog.LevelInfo, clog.LogRoot(root))
 	log.Println("onoff log:", root, "onoff.log", slog.LevelInfo)
 	return logL
-}
-
-func randText() string {
-	return rand.Text()[:7]
 }
 
 func httpserver(h http.Handler) *http.Server {

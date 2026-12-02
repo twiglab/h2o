@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"log"
@@ -41,37 +40,34 @@ func toolOnoff(onoff string) error {
 	}
 
 	box, _ := boxData()
-	topic := proto.MakeTopic(proto.ONOFF, box, deviceCode, "+")
+	topic := proto.MakeTopic(proto.DATA, box, deviceCode, "+")
 	log.Println(topic)
-	log.Println(rand.Text())
+	clientID := nab.ClientID(box+"-tool", nab.RandText(10))
+	log.Println(clientID)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	mcli := mqttcli(
-		nab.ClientID(box, randText()),
+		clientID,
 		topic,
 		func(cli mqtt.Client, msg mqtt.Message) {
-			fmt.Println(msg.Topic())
+			fmt.Println(string(msg.Payload()))
 		},
 	)
-	defer mcli.Disconnect(500)
-	token := mcli.Connect()
-	if !token.WaitTimeout(60 * time.Second) {
-		return errors.New("mqtt connect timeout")
-	}
-	if err := token.Error(); err != nil {
-		return err
-	}
 
 	act := nab.NewMQTTAction(mcli)
 
-	err := act.SendData(ctx, nab.OnoffLite{
+	token := mcli.Connect()
+	if err := mqtt.WaitTokenTimeout(token, 60*time.Second); err != nil {
+		return err
+	}
+	defer mcli.Disconnect(500)
+
+	if err := act.SendData(ctx, nab.OnoffLite{
 		Box:  box,
 		Code: deviceCode,
 		Op:   onoff,
-	})
-
-	if err != nil {
+	}); err != nil {
 		return err
 	}
 
