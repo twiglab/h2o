@@ -124,6 +124,9 @@ func (s *ChargeServer) charge(ctx context.Context, md Meter) error {
 
 func MsgHandle(s *ChargeServer) mqtt.MessageHandler {
 	return func(cli mqtt.Client, msg mqtt.Message) {
+		if msg.Retained() {
+			return
+		}
 		// h2o/data/909/909_32/E
 		// 0    1   2    3     4
 		parts, err := proto.TopicPart(msg.Topic(), proto.TOPIC_LEN_DATA)
